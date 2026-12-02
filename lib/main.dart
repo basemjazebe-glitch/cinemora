@@ -118,8 +118,7 @@ class _HomePageState extends State<HomePage> {
       Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
         const Text('شب فیلمه!', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
         const SizedBox(height: 7),
-        const Text('فیلم بعدی‌ات را
-هوشمندانه انتخاب کن', style: TextStyle(fontSize: 23, height: 1.4, fontWeight: FontWeight.w900)),
+        const Text('فیلم بعدی‌ات را هوشمندانه انتخاب کن', style: TextStyle(fontSize: 23, height: 1.4, fontWeight: FontWeight.w900)),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: () => setState(() => tab = 2), icon: const Icon(Icons.auto_awesome, size: 17), label: const Text('پیشنهاد فیلم'), style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: ink)),
       ])),
