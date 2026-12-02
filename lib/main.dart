@@ -70,11 +70,13 @@ class _HomePageState extends State<HomePage> {
         ] else if (isSaved) ...[
           SliverToBoxAdapter(child: _sectionTitle('فهرست تماشای من', '${saved.length} عنوان')),
           _grid(films.where((f) => saved.contains(f.title)).toList()),
-        ] else ...[
-          SliverToBoxAdapter(child: _sectionTitle('جست‌وجوی هوشمند فیلم', 'کشف کن')),
+        ] else if (tab == 2) ...[
+          SliverToBoxAdapter(child: _sectionTitle('جست‌وجوی فیلم و سریال', 'کشف کن')),
           SliverToBoxAdapter(child: _search()),
           SliverToBoxAdapter(child: _genres()),
           _grid(visible),
+        ] else ...[
+          SliverToBoxAdapter(child: _account()),
         ],
         const SliverToBoxAdapter(child: SizedBox(height: 28)),
       ])),
@@ -91,6 +93,57 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+  Widget _account() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 18),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 18),
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(20)),
+        child: const Row(children: [
+          CircleAvatar(radius: 28, backgroundColor: gold, child: Icon(Icons.person, color: ink, size: 30)),
+          SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('خوش آمدی به سینمورا', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            SizedBox(height: 5),
+            Text('برای ذخیره سلیقه و همگام‌سازی فهرستت وارد حساب شو', style: TextStyle(color: muted, fontSize: 11, height: 1.6)),
+          ])),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(colors: [Color(0xFF49371D), Color(0xFF201B15)])),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [Icon(Icons.workspace_premium, color: gold), SizedBox(width: 8),
+            Text('سینمورا پلاس', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))]),
+          const SizedBox(height: 8),
+          const Text('تجربه‌ای بدون تبلیغ، پیشنهادهای دقیق‌تر و امکانات اختصاصی؛ اشتراک پس از راه‌اندازی پرداخت فعال می‌شود.',
+            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.7)),
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: () => _message('بخش اشتراک پس از اتصال درگاه پرداخت فعال می‌شود.'),
+            child: const Text('آشنایی با اشتراک')),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      _accountTile(Icons.bookmarks_outlined, 'فهرست تماشای من', 'عنوان‌های ذخیره‌شده', () => setState(() => tab = 1)),
+      _accountTile(Icons.tune, 'تنظیم سلیقه تماشا', 'انتخاب ژانرهای مورد علاقه', () => _message('تنظیم سلیقه در مرحله پیشنهاد هوشمند اضافه می‌شود.')),
+      _accountTile(Icons.notifications_none, 'اعلان‌ها', 'خبر انتشار و پیشنهادهای تازه', () => _message('اعلان‌ها هنوز فعال نشده‌اند.')),
+      _accountTile(Icons.privacy_tip_outlined, 'حریم خصوصی', 'مدیریت داده‌ها و حساب کاربری', () => _message('تنظیمات حریم خصوصی در نسخه اتصال حساب فعال می‌شود.')),
+      const SizedBox(height: 16),
+      const Center(child: Text('CINEMORA  •  نسخه آزمایشی ۰.۱.۰', style: TextStyle(color: muted, fontSize: 10))),
+      const SizedBox(height: 24),
+    ]),
+  );
+
+  Widget _accountTile(IconData icon, String title, String subtitle, VoidCallback onTap) =>
+    Card(color: panel, elevation: 0, margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(leading: Icon(icon, color: gold),
+        title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 10)),
+        trailing: const Icon(Icons.chevron_left, color: muted), onTap: onTap));
 
   Widget _header() => Padding(
     padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
@@ -152,12 +205,28 @@ class _HomePageState extends State<HomePage> {
     )),
   );
 
-  Widget _grid(List<Film> items) => SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    sliver: SliverGrid(delegate: SliverChildBuilderDelegate(
-      (context, i) => _poster(items[i]), childCount: items.length),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 14, crossAxisSpacing: 11, childAspectRatio: .57)),
-  );
+  Widget _grid(List<Film> items) {
+    if (items.isEmpty) {
+      return SliverToBoxAdapter(child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 42),
+        child: Column(children: [
+          const Icon(Icons.movie_filter_outlined, size: 42, color: muted),
+          const SizedBox(height: 12),
+          Text(tab == 1 ? 'هنوز عنوانی به فهرستت اضافه نکرده‌ای' : 'نتیجه‌ای پیدا نشد',
+            textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 13)),
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: () => setState(() { tab = 2; query = ''; genre = 'همه'; }),
+            child: const Text('کشف فیلم‌ها')),
+        ]),
+      ));
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverGrid(delegate: SliverChildBuilderDelegate(
+        (context, i) => _poster(items[i]), childCount: items.length),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 14, crossAxisSpacing: 11, childAspectRatio: .57)),
+    );
+  }
 
   Widget _poster(Film f) => GestureDetector(onTap: () => _details(f), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Expanded(child: Stack(fit: StackFit.expand, children: [
