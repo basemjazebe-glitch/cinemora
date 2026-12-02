@@ -16,6 +16,7 @@ jobs:
         with:
           channel: stable
           cache: true
+      - run: flutter create . --platforms=android,web --project-name=cinemora
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter build apk --release
